@@ -1,0 +1,364 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Eskay Catalogue</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centred book on a calm neutral ground, a single pill button beneath. */
+:root{
+  --bg:#ecebf1;
+  --bg-glow:#f7f6fb;
+  --ink:#2a2640;
+  --muted:#8a86a0;
+  --accent:#4a3a9c;
+  --accent-2:#3552b8;
+  --on-accent:#ffffff;
+  --shadow:rgba(30,22,70,.38);
+  --ripple:rgba(74,58,156,.28);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15141c;--bg-glow:#1f1d2b;--ink:#ecebf5;--muted:#7d7a93;
+    --accent:#7d6cf0;--accent-2:#5b7cf0;--on-accent:#0f0d1c;--shadow:rgba(0,0,0,.7);--ripple:rgba(160,150,255,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15141c;--bg-glow:#1f1d2b;--ink:#ecebf5;--muted:#7d7a93;
+  --accent:#7d6cf0;--accent-2:#5b7cf0;--on-accent:#0f0d1c;--shadow:rgba(0,0,0,.7);--ripple:rgba(160,150,255,.3);
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;font-family:var(--font);color:var(--ink);
+  background:radial-gradient(120% 90% at 50% 38%,var(--bg-glow),var(--bg) 70%) var(--bg);
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none;
+}
+#app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));box-sizing:border-box}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;outline:none}
+#stage.zoomed{cursor:grab}
+#stage.dragging{cursor:grabbing}
+#zoom{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+.book{position:absolute;width:calc(2*var(--W));height:var(--H);left:calc(-1*var(--W));top:calc(-.5*var(--H));perspective:calc(var(--H)*4.2);perspective-origin:50% 50%}
+.ground{position:absolute;top:0;width:var(--W);height:var(--H);border-radius:2px;pointer-events:none;box-shadow:0 34px 60px -26px var(--shadow),0 10px 22px -8px var(--shadow),0 0 0 .5px rgba(0,0,0,.08);transition:box-shadow .35s ease}
+#gL{left:0}#gR{left:var(--W)}
+#stage.hov-r #gR,#stage.hov-l #gL{box-shadow:0 44px 70px -26px var(--shadow),0 14px 28px -8px var(--shadow),0 0 0 .5px rgba(0,0,0,.08)}
+.leaf{position:absolute;left:var(--W);top:0;width:var(--W);height:var(--H);transform-origin:0 50%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;overflow:hidden;background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1px}
+.face.back{transform:rotateY(180deg)}
+.face img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-drag:none;pointer-events:none}
+/* paper crease near the spine and a faint edge light */
+.face::after{content:"";position:absolute;inset:0;pointer-events:none}
+.face.r::after{background:linear-gradient(to right,rgba(0,0,0,.20),rgba(0,0,0,.06) 2.2%,rgba(0,0,0,0) 7%),linear-gradient(to left,rgba(0,0,0,.05),rgba(0,0,0,0) 1.2%)}
+.face.l::after{background:linear-gradient(to left,rgba(0,0,0,.20),rgba(0,0,0,.06) 2.2%,rgba(0,0,0,0) 7%),linear-gradient(to right,rgba(0,0,0,.05),rgba(0,0,0,0) 1.2%)}
+.sh{position:absolute;inset:0;background:#0b0820;opacity:0;pointer-events:none;z-index:2}
+#stage.hov-r .face.r img,#stage.hov-l .face.l img{filter:brightness(1.015)}
+.ripple{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--ripple);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:.9}to{transform:scale(1.6);opacity:0}}
+#foot{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:6px;padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
+#hint{font-size:12px;letter-spacing:.04em;color:var(--muted);min-height:16px;text-align:center;transition:opacity .3s}
+#dl{
+  display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 28px;border:0;border-radius:999px;cursor:pointer;
+  font:600 15px/1 var(--font);letter-spacing:.01em;color:var(--on-accent);text-decoration:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 24px -10px var(--accent),0 2px 6px rgba(20,12,60,.18);
+  transition:transform .2s ease,box-shadow .2s ease,opacity .2s;
+}
+#dl:hover{transform:translateY(-1px);box-shadow:0 14px 28px -10px var(--accent),0 2px 8px rgba(20,12,60,.2)}
+#dl:active{transform:translateY(1px) scale(.985)}
+#dl:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px}
+#dl[aria-busy="true"]{opacity:.7;pointer-events:none}
+#msg{font-size:12px;color:var(--muted);min-height:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){.ripple{animation-duration:.01s}#dl{transition:none}}
+</style>
+
+<div id="app">
+  <div id="stage" tabindex="0" role="application" aria-label="Eskay product catalogue. Tap to turn pages, pinch or double-tap to zoom.">
+    <div id="zoom">
+      <div class="book" id="book">
+        <div class="ground" id="gL"></div>
+        <div class="ground" id="gR"></div>
+        <!-- Leaf A: front cover (page 1) / inside left (page 2) -->
+        <div class="leaf" id="leafA">
+          <div class="face r"><img src="pages/p1.webp" alt="Catalogue front cover" draggable="false" decoding="async"><div class="sh" id="shA1"></div></div>
+          <div class="face back l"><img src="pages/p2.webp" alt="Catalogue page 2" draggable="false" decoding="async"><div class="sh" id="shA2"></div></div>
+        </div>
+        <!-- Leaf B: inside right (page 3) / back cover (page 4) -->
+        <div class="leaf" id="leafB">
+          <div class="face r"><img src="pages/p3.webp" alt="Catalogue page 3" draggable="false" decoding="async"><div class="sh" id="shB1"></div></div>
+          <div class="face back l"><img src="pages/p4.webp" alt="Catalogue back cover" draggable="false" decoding="async"><div class="sh" id="shB2"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="foot">
+    <div id="hint">Tap the cover to open</div>
+    <a id="dl" href="#" target="_blank" rel="noopener" download="ESKAY_CATALOGUE.pdf"><span aria-hidden="true">↓</span><span id="dlt">Download Catalogue</span></a>
+    <div id="msg" role="status"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var PDF_ID="ed383e19a0d9b0d914800a843b023b54";
+  var PDF_URL="/_blob/"+PDF_ID;
+  var RATIO=595/842;
+  var stage=document.getElementById('stage'),zoomEl=document.getElementById('zoom'),book=document.getElementById('book');
+  var leafA=document.getElementById('leafA'),leafB=document.getElementById('leafB');
+  var shA1=document.getElementById('shA1'),shA2=document.getElementById('shA2'),shB1=document.getElementById('shB1'),shB2=document.getElementById('shB2');
+  var gL=document.getElementById('gL'),gR=document.getElementById('gR');
+  var hint=document.getElementById('hint');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var Wb=300,H=424,fOpen=1,sw=0,sh=0;
+  var p=0,pTarget=0,animating=false;           // p: 0 cover, 1 spread, 2 back cover
+  var view={s:1,x:0,y:0},tgt={s:1,x:0,y:0};    // current and target zoom/pan
+  var MAXS=6;
+
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+
+  function layout(){
+    var r=stage.getBoundingClientRect();sw=r.width;sh=r.height;
+    Wb=Math.min(sw*.9,sh*.9*RATIO);H=Wb/RATIO;
+    fOpen=Math.min(1,(sw*.95)/(2*Wb));
+    book.style.setProperty('--W',Wb+'px');book.style.setProperty('--H',H+'px');
+    render();clampTarget();view.x=tgt.x;view.y=tgt.y;view.s=tgt.s;applyView();
+  }
+  function fitAt(q){return q<=1?1+(fOpen-1)*q:fOpen+(1-fOpen)*(q-1)}
+  function visUnits(q){return 1+(q<=1?q:2-q)}
+
+  function render(){
+    var aA=clamp(p,0,1)*180,aB=clamp(p-1,0,1)*180;
+    leafA.style.transform='rotateY('+(-aA)+'deg)';
+    leafB.style.transform='rotateY('+(-aB)+'deg)';
+    leafA.style.zIndex=p<.5?3:1;leafB.style.zIndex=p<.5?2:3;
+    var rad=Math.PI/180,sA=Math.sin(aA*rad),sB=Math.sin(aB*rad);
+    var ownA=.42*sA,ownB=.42*sB;
+    var castOnB=aA<=90?.38*sA:0;           // leaf A lifting over page 3
+    var castOnA=aB>=90?.38*sB:0;           // leaf B landing on page 2
+    shA1.style.opacity=ownA;
+    shA2.style.opacity=1-(1-ownA)*(1-castOnA);
+    shB1.style.opacity=1-(1-ownB)*(1-castOnB);
+    shB2.style.opacity=ownB;
+    gL.style.opacity=Math.min(p,1);
+    gR.style.opacity=1-Math.max(p-1,0);
+    book.style.transform='scale('+fitAt(p)+') translateX('+((p-1)*Wb/2)+'px)';
+  }
+
+  function go(to,dur){
+    if(animating||to===pTarget)return;
+    animating=true;pTarget=to;
+    var from=p,d=reduce?1:(dur||1100),t0=performance.now();
+    setHint();
+    (function step(now){
+      var t=clamp((now-t0)/d,0,1);
+      p=from+(to-from)*ease(t);
+      render();clampTarget();
+      if(t<1)requestAnimationFrame(step);else{p=to;render();animating=false;}
+    })(t0);
+  }
+  function setHint(){
+    hint.textContent=pTarget===0?'Tap the cover to open':pTarget===1?'Tap left page to close · right page for back cover':'Tap to open the catalogue';
+  }
+
+  /* ---------- zoom & pan ---------- */
+  function applyView(){
+    zoomEl.style.transform='translate('+view.x+'px,'+view.y+'px) scale('+view.s+')';
+    stage.classList.toggle('zoomed',view.s>1.02);
+  }
+  function limits(s){
+    var cw=(pTarget===1?2:1)*Wb*fitAt(pTarget)*s;
+    var ch=H*fitAt(pTarget)*s;
+    return {mx:Math.max(0,(cw-sw)/2),my:Math.max(0,(ch-sh)/2)};
+  }
+  function clampTarget(){
+    var L=limits(tgt.s);
+    tgt.x=clamp(tgt.x,-L.mx,L.mx);tgt.y=clamp(tgt.y,-L.my,L.my);
+    if(L.mx===0)tgt.x=0;if(L.my===0)tgt.y=0;
+  }
+  function zoomAt(cx,cy,ns){      // cx,cy relative to stage centre
+    ns=clamp(ns,1,MAXS);
+    var k=ns/tgt.s;
+    tgt.x=cx-(cx-tgt.x)*k;tgt.y=cy-(cy-tgt.y)*k;tgt.s=ns;
+    if(ns<=1.001){tgt.s=1;tgt.x=0;tgt.y=0;}
+    clampTarget();kick();
+  }
+  var looping=false;
+  function kick(){if(!looping){looping=true;requestAnimationFrame(loop)}}
+  function loop(){
+    var a=reduce?1:.22;
+    view.s+=(tgt.s-view.s)*a;view.x+=(tgt.x-view.x)*a;view.y+=(tgt.y-view.y)*a;
+    var done=Math.abs(tgt.s-view.s)<.0005&&Math.abs(tgt.x-view.x)<.2&&Math.abs(tgt.y-view.y)<.2;
+    if(done){view.s=tgt.s;view.x=tgt.x;view.y=tgt.y;}
+    applyView();
+    if(done)looping=false;else requestAnimationFrame(loop);
+  }
+  function setBoth(){view.s=tgt.s;view.x=tgt.x;view.y=tgt.y;applyView();}
+  function rel(e){var r=stage.getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}}
+
+  /* ---------- pointers ---------- */
+  var ptrs=new Map(),moved=false,multi=false,downT=0,dragStart=null,pinch=null;
+  var lastTap={t:0,x:0,y:0},pending=null;
+  stage.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){moved=false;multi=false;downT=performance.now();dragStart={x:e.clientX,y:e.clientY,vx:tgt.x,vy:tgt.y};}
+    if(ptrs.size===2){
+      multi=true;moved=true;
+      var a=Array.from(ptrs.values());
+      var c=mid(a[0],a[1]),r=stage.getBoundingClientRect();
+      pinch={d:dist(a[0],a[1]),s:tgt.s,cx:c.x-r.left-r.width/2,cy:c.y-r.top-r.height/2,x:tgt.x,y:tgt.y};
+    }
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(e.pointerType==='mouse'&&ptrs.size===0){hover(e);return;}
+    if(!ptrs.has(e.pointerId))return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size>=2&&pinch){
+      var a=Array.from(ptrs.values()),c=mid(a[0],a[1]),r=stage.getBoundingClientRect();
+      var cx=c.x-r.left-r.width/2,cy=c.y-r.top-r.height/2;
+      var ns=clamp(pinch.s*dist(a[0],a[1])/pinch.d,1,MAXS),k=ns/pinch.s;
+      tgt.s=ns;
+      tgt.x=cx-(pinch.cx-pinch.x)*k;tgt.y=cy-(pinch.cy-pinch.y)*k;
+      clampTarget();setBoth();
+      return;
+    }
+    if(ptrs.size===1&&dragStart){
+      var dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+      if(Math.hypot(dx,dy)>8)moved=true;
+      if(tgt.s>1.02&&moved){
+        stage.classList.add('dragging');
+        tgt.x=dragStart.vx+dx;tgt.y=dragStart.vy+dy;clampTarget();setBoth();
+      }
+    }
+  });
+  function endPtr(e){
+    if(!ptrs.has(e.pointerId))return;
+    ptrs.delete(e.pointerId);
+    try{stage.releasePointerCapture(e.pointerId)}catch(_){}
+    if(ptrs.size===1){ // continue as pan after pinch without jumping
+      var r=Array.from(ptrs.values())[0];dragStart={x:r.x,y:r.y,vx:tgt.x,vy:tgt.y};pinch=null;
+    }
+    if(ptrs.size===0){
+      stage.classList.remove('dragging');
+      pinch=null;
+      if(e.type==='pointerup'&&!moved&&!multi&&performance.now()-downT<500)tap(e);
+      dragStart=null;
+    }
+  }
+  stage.addEventListener('pointerup',endPtr);
+  stage.addEventListener('pointercancel',endPtr);
+  stage.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')stage.classList.remove('hov-l','hov-r')});
+  function mid(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+  function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+
+  /* Which page, if any, is under this point (state-aware, works while zoomed) */
+  function pageAt(e){
+    var r=stage.getBoundingClientRect();
+    var cx=r.left+r.width/2+view.x,cy=r.top+r.height/2+view.y;
+    var f=fitAt(pTarget),sc=f*view.s;
+    var halfW=(pTarget===1?Wb:Wb/2)*sc,halfH=H*sc/2;
+    if(Math.abs(e.clientX-cx)>halfW||Math.abs(e.clientY-cy)>halfH)return null;
+    if(pTarget===0)return 'r';
+    if(pTarget===2)return 'l';
+    return e.clientX<cx?'l':'r';
+  }
+  function hover(e){
+    var side=animating||tgt.s>1.02?null:pageAt(e);
+    stage.classList.toggle('hov-l',side==='l');stage.classList.toggle('hov-r',side==='r');
+  }
+  function ripple(e){
+    var r=stage.getBoundingClientRect(),d=document.createElement('div');
+    d.className='ripple';d.style.left=(e.clientX-r.left)+'px';d.style.top=(e.clientY-r.top)+'px';
+    stage.appendChild(d);setTimeout(function(){d.remove()},650);
+  }
+  function tap(e){
+    ripple(e);
+    var now=performance.now();
+    if(now-lastTap.t<300&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<32){
+      clearTimeout(pending);pending=null;lastTap.t=0;
+      var c=rel(e);
+      if(tgt.s>1.05)zoomAt(0,0,1);else zoomAt(c.x,c.y,2.6);
+      return;
+    }
+    lastTap={t:now,x:e.clientX,y:e.clientY};
+    var snap={clientX:e.clientX,clientY:e.clientY};
+    clearTimeout(pending);
+    pending=setTimeout(function(){
+      pending=null;
+      if(tgt.s>1.05||animating)return;     // never turn pages while zoomed
+      var side=pageAt(snap);if(!side)return;
+      if(pTarget===0)go(1);
+      else if(pTarget===2)go(1);
+      else go(side==='l'?0:2,950);
+    },240);
+  }
+
+  /* ---------- wheel / trackpad ---------- */
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var dy=e.deltaMode===1?e.deltaY*16:e.deltaY,dx=e.deltaMode===1?e.deltaX*16:e.deltaX;
+    if(e.ctrlKey||e.metaKey){
+      var c=rel(e);
+      zoomAt(c.x,c.y,tgt.s*Math.exp(-dy*(e.ctrlKey&&Math.abs(dy)<40?.012:.0022)));
+    }else if(tgt.s>1.02){
+      tgt.x-=dx;tgt.y-=dy;clampTarget();kick();
+    }
+  },{passive:false});
+  // Safari trackpad pinch (only when no touch pointers are active)
+  var g0=1;
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){
+    stage.addEventListener(n,function(e){
+      e.preventDefault();
+      if(ptrs.size)return;
+      if(n==='gesturestart')g0=tgt.s;
+      else if(n==='gesturechange'){var c=rel(e);zoomAt(c.x,c.y,g0*e.scale)}
+    });
+  });
+  document.addEventListener('gesturestart',function(e){e.preventDefault()});
+
+  /* ---------- keyboard ---------- */
+  stage.addEventListener('keydown',function(e){
+    if(tgt.s>1.05)return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '){e.preventDefault();go(pTarget===2?1:pTarget===0?1:2,950)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();go(pTarget===2?1:0,950)}
+    else if(e.key==='Escape')zoomAt(0,0,1);
+  });
+
+  /* ---------- download original PDF ---------- */
+  var dl=document.getElementById('dl'),dlt=document.getElementById('dlt'),msg=document.getElementById('msg');
+  if(PDF_ID.indexOf('__')!==0){dl.setAttribute('href',PDF_URL)}else{dl.removeAttribute('href')}
+  dl.addEventListener('click',async function(ev){
+    var cl=window.claude;
+    if(!cl||!cl.use)return;                  // plain link fallback: opens the original PDF
+    ev.preventDefault();
+    dl.setAttribute('aria-busy','true');dlt.textContent='Preparing…';msg.textContent='';
+    try{
+      var d=await cl.use('downloads');
+      if(!d){window.open(PDF_URL,'_blank');return;}
+      var res=await fetch(PDF_URL);
+      if(!res.ok)throw new Error('fetch');
+      var blob=await res.blob();
+      await d.save({filename:'ESKAY_CATALOGUE.pdf',data:blob});
+      msg.textContent='Catalogue saved';
+    }catch(err){
+      if(err&&err.code==='declined'){msg.textContent='';}
+      else{msg.textContent='Could not start the download. Opening the PDF instead.';try{window.open(PDF_URL,'_blank')}catch(_){}}
+    }finally{
+      dl.removeAttribute('aria-busy');dlt.textContent='Download Catalogue';
+      setTimeout(function(){msg.textContent=''},3500);
+    }
+  });
+
+  new ResizeObserver(layout).observe(stage);
+  layout();
+  // warm the other pages so the first turn never waits
+  Array.prototype.forEach.call(document.querySelectorAll('.face img'),function(i){if(i.decode)i.decode().catch(function(){})});
+})();
+</script>
+
+</body></html>
